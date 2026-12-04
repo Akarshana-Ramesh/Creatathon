@@ -1,0 +1,162 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MusicBlast - Booking Confirmation</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<section class="section" style="min-height:100vh; display:flex;
+flex-direction:column; justify-content:center; align-items:center;">
+
+    <div class="ticket-card" style="max-width:550px; width:100%;">
+
+        <h1 style="font-size:65px;">🎉</h1>
+
+        <h2 style="color:var(--pink);">
+            REGISTRATION SUCCESSFUL!
+        </h2>
+
+        <p class="subtitle">
+            Thank you for joining MusicBlast 2027!
+        </p>
+
+        <div id="ticketDetails" style="text-align:left; line-height:2;">
+            Loading registration details...
+        </div>
+
+        <hr style="margin:25px 0; border-color:var(--border);">
+
+        <h3 style="color:var(--blue);">
+            🎵 FEEL THE MUSIC. LIVE THE MOMENT.
+        </h3>
+
+        <button class="btn" id="downloadTicket">
+            Download Digital Ticket
+        </button>
+
+        <br>
+
+        <a href="index.html" class="btn secondary">
+            Back to Home
+        </a>
+
+    </div>
+
+</section>
+
+<script>
+
+const registration = JSON.parse(
+    localStorage.getItem("musicBlastRegistration")
+);
+
+const details = document.getElementById("ticketDetails");
+
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[char]);
+}
+
+if (registration) {
+
+    details.innerHTML = `
+        <h3 style="color:var(--pink);text-align:center;">
+            MUSICBLAST 2027 - DIGITAL TICKET
+        </h3>
+
+        <p><b>Ticket ID:</b> ${escapeHTML(registration.ticketID)}</p>
+        <p><b>Name:</b> ${escapeHTML(registration.name)}</p>
+        <p><b>Email:</b> ${escapeHTML(registration.email)}</p>
+        <p><b>Phone:</b> ${escapeHTML(registration.phone)}</p>
+        <p><b>Ticket Type:</b> ${escapeHTML(registration.ticket)}</p>
+        <p><b>Quantity:</b> ${registration.quantity}</p>
+        <p><b>Booking Date:</b> ${escapeHTML(registration.date)}</p>
+        <p><b>Festival Date:</b> 20 March 2027</p>
+        <p><b>Location:</b> Chennai, India</p>
+
+        <h3 style="color:var(--blue);margin-top:15px;">
+            Total Amount: ₹${registration.total.toLocaleString("en-IN")}
+        </h3>
+    `;
+
+} else {
+
+    details.innerHTML = `
+        <p>No registration found.</p>
+        <a href="index.html#register" class="btn">
+            Register Now
+        </a>
+    `;
+
+}
+
+document.getElementById("downloadTicket").addEventListener("click", () => {
+
+    if (!registration) {
+        alert("No ticket details available.");
+        return;
+    }
+
+    const ticketText = `
+========================================
+          MUSICBLAST 2027
+          DIGITAL TICKET
+========================================
+
+Ticket ID: ${registration.ticketID}
+
+Name: ${registration.name}
+Email: ${registration.email}
+Phone: ${registration.phone}
+
+Ticket Type: ${registration.ticket}
+Quantity: ${registration.quantity}
+
+Booking Date: ${registration.date}
+Festival Date: 20 March 2027
+Location: Chennai, India
+
+Total Amount: Rs. ${registration.total}
+
+========================================
+       FEEL THE MUSIC!
+       LIVE THE MOMENT!
+========================================
+
+Note: This is a demonstration ticket.
+It is not a verified entry pass.
+`;
+
+    const blob = new Blob([ticketText], {
+        type: "text/plain"
+    });
+
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = "MusicBlast_Ticket.txt";
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    URL.revokeObjectURL(url);
+
+});
+
+</script>
+
+</body>
+</html>
